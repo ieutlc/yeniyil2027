@@ -161,17 +161,18 @@ function hit(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hi
 function fire(x,y,r,delay=0){n++;ext.push({x,y,r:r||70+Math.random()*50,c:n%4,s:n,t0:performance.now()+delay,p:0});if(ext.length>18)ext.shift()}
 function rnd(k){for(let i=0;i<k;i++)fire(110+Math.random()*980,70+Math.random()*190,0,i*220)}
 function shoot(){hit(F);rnd(3);cnt+=3;tx(F,cnt+' fişek gökyüzünde!',cnt+' fireworks in the sky!');clearTimeout(tm);tm=setTimeout(()=>{cnt=0;tx(F,'Yine havai fişek at','Launch more fireworks')},2200);wake()}
-const CT=3200;let mid=0;
+const CT=3200;let mid=0,boot=!still;
 function stopDrones(){if(ds){ds=0;DR=null;NA=1;Db.classList.remove('run');dtext('Drone gösterisini tekrarla','Replay the drone show')}}
 function stopClock(){if(spin||mid){spin=null;mid=0;MID=ROLL=null;Kb.classList.remove('run');tx(Kb,'Saati yeniden 12’ye getir','Strike midnight again')}}
 function clock(){if(spin)return;stopDrones();mid=0;MID=null;hit(Kb);spin=performance.now();Kb.classList.add('run');tx(Kb,'2026’nın son saniyeleri…','Last seconds of 2026…');wake()}
-function midnight(now){spin=null;mid=now;Kb.classList.remove('run');hit(Kb);tx(Kb,'Mutlu yıllar!','Happy New Year!');[[800,200,120],[1130,170,110],[640,110,125],[430,170,110],[880,90,105],[1080,80,115],[560,190,95],[330,110,110]].forEach(([x,y,r],i)=>fire(x,y,r,i<2?0:500+i*420))}
+function midnight(now){boot=false;spin=null;mid=now;Kb.classList.remove('run');hit(Kb);tx(Kb,'Mutlu yıllar!','Happy New Year!');[[800,200,120],[1130,170,110],[640,110,125],[430,170,110],[880,90,105],[1080,80,115],[560,190,95],[330,110,110]].forEach(([x,y,r],i)=>fire(x,y,r,i<2?0:500+i*420))}
 function lights(){hit(Lb);from=hue;hue=(hue+1)%PAL.length;sw=performance.now();dot();wake()}
 function dtext(x,e){if(x!==dl){dl=x;tx(Db,x,e)}}
-function dshow(){if(ds)return;stopClock();hit(Db);ds=performance.now();Db.classList.add('run');wake()}
+function dshow(){if(ds)return;boot=false;ROLL=null;stopClock();hit(Db);ds=performance.now();Db.classList.add('run');wake()}
 function dot(){const d=Lb.firstChild,p=PAL[hue];d.style.color=p[1];d.style.background=p.length>5?`conic-gradient(${p.slice(1).join(',')},${p[1]})`:p[1];tx(Lb,'Işıklar: '+p[0],'Lights: '+['Warm white','Multicolour','Orange wave','Ice blue'][hue])}
 function paint(now){ext=ext.filter(b=>now-b.t0<2500);ext.forEach(b=>b.p=Math.max(0,(now-b.t0)/2500));let h=null;
- if(spin){const q=(now-spin)/CT,k=.16;if(q>=1)midnight(now);else{h=q<k?-ease(q/k):-(1-((q-k)/(1-k))**1.6);ROLL=q<k?1-ease(q/k):0}}
+ if(boot&&!spin){h=-1;ROLL=0}
+ if(spin){const q=(now-spin)/CT,k=.16;if(q>=1)midnight(now);else{h=q<k?-ease(q/k):-(1-((q-k)/(1-k))**1.6);ROLL=q<k?1-ease(q/k):0;if(boot&&q<k){h=-1;ROLL=0}}}
  if(mid){const s=(now-mid)/1000;h=null;ROLL=s<.6?ease(s/.6):null;MID=s;if(s>=MIDT){mid=0;MID=null;tx(Kb,'Saati yeniden 12’ye getir','Strike midnight again')}}
  if(ds){const q=(now-ds)/1000;show(Math.max(0,q),TL,DE);dtext(...(q<2.8?['Drone’lar havalanıyor…','Drones taking off…']:q<10.4?['IEU semalarda!','IUE in the sky!']:['2027’ye dönüyor…','Back to 2027…']));if(q>=DE+.2){ds=0;DR=null;NA=1;Db.classList.remove('run');dtext('Drone gösterisini tekrarla','Replay the drone show');hit(Db);rnd(6)}}
  let L=hue;if(sw){const p=(now-sw)/900;if(p>=1.1||still)sw=0;else L={from,to:hue,p}}
@@ -180,5 +181,5 @@ let last=0;function loop(now){if(now-last>30){last=now;paint(now)}if(!still||ext
 let run=true;dot();requestAnimationFrame(loop);function wake(){if(!run){run=true;requestAnimationFrame(loop)}}
 cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(Math.abs(x-TX)<(y>440?120:50)&&y>110&&y<680)clock();else if(y>200&&y<690&&Math.abs(x-TREE.x)<25+(y-200)*.33)lights();else fire(x,Math.min(y,400));wake()};
-F.onclick=shoot;Kb.onclick=clock;Lb.onclick=lights;Db.onclick=dshow;if(!still)setTimeout(()=>{if(!spin&&!mid)dshow()},1200);
+F.onclick=shoot;Kb.onclick=clock;Lb.onclick=lights;Db.onclick=dshow;if(!still)setTimeout(()=>{if(boot&&!spin&&!mid)clock()},1000);
 </script></body></html>
